@@ -117,7 +117,7 @@ void kore_d3d12_descriptor_set_set_texture_view_srv(kore_gpu_device *device, kor
 }
 
 void kore_d3d12_descriptor_set_set_bindless_texture_views_srv(kore_gpu_device *device, kore_d3d12_descriptor_set *set,
-                                                              const kore_gpu_texture_view *texture_views, uint32_t index_start, size_t count) {
+                                                              const kore_gpu_texture_view *texture_views, uint32_t *indices, size_t count) {
 	D3D12_SHADER_RESOURCE_VIEW_DESC desc = {
 	    .ViewDimension           = D3D12_SRV_DIMENSION_TEXTURE2D,
 	    .Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING,
@@ -135,7 +135,8 @@ void kore_d3d12_descriptor_set_set_bindless_texture_views_srv(kore_gpu_device *d
 		D3D12_CPU_DESCRIPTOR_HANDLE descriptor_handle;
 		COM_CALL_VOID_RET(device->d3d12.descriptor_heap, GetCPUDescriptorHandleForHeapStart, descriptor_handle);
 		descriptor_handle.ptr +=
-		    (set->allocations[set->current_allocation_index].bindless_descriptor_allocation.offset + index_start + index) * device->d3d12.cbv_srv_uav_increment;
+		    (set->allocations[set->current_allocation_index].bindless_descriptor_allocation.offset + (indices == NULL ? index : indices[index])) *
+		    device->d3d12.cbv_srv_uav_increment;
 
 		COM_CALL(device->d3d12.device, CreateShaderResourceView, texture_views[index].texture->d3d12.resource, &desc, descriptor_handle);
 	}
@@ -279,7 +280,7 @@ void kore_d3d12_descriptor_set_prepare_srv_texture(kore_gpu_command_list *list, 
 				                                                texture_view->texture->d3d12.depth_or_array_layers),
 				            .StateBefore = (D3D12_RESOURCE_STATES)texture_view->texture->d3d12
 				                               .resource_states[kore_d3d12_texture_resource_state_index(texture_view->texture, mip_level, array_layer)],
-				            .StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
+				            .StateAfter  = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE | D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE,
 				        },
 				};
 
@@ -311,7 +312,7 @@ void kore_d3d12_descriptor_set_prepare_uav_texture(kore_gpu_command_list *list, 
 		                                                texture_view->texture->d3d12.depth_or_array_layers),
 		            .StateBefore = (D3D12_RESOURCE_STATES)texture_view->texture->d3d12
 		                               .resource_states[kore_d3d12_texture_resource_state_index(texture_view->texture, texture_view->base_mip_level, 0)],
-		            .StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
+		            .StateAfter  = D3D12_RESOURCE_STATE_UNORDERED_ACCESS,
 		        },
 		};
 
