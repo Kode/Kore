@@ -100,7 +100,9 @@ static void resume_render_pass(kore_gpu_command_list *list) {
 
 	for (size_t attachment_index = 0; attachment_index < parameters->color_attachments_count; ++attachment_index) {
 		textures[attachment_index] = parameters->color_attachments[attachment_index].texture.texture;
-		kore_vulkan_texture_transition(list, textures[attachment_index], VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, 0, 1, 0, 1);
+		kore_vulkan_texture_transition(list, textures[attachment_index], VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+		                               parameters->color_attachments[attachment_index].texture.base_array_layer, 1,
+		                               parameters->color_attachments[attachment_index].texture.base_mip_level, 1);
 
 		if (textures[attachment_index]->vulkan.is_framebuffer) {
 			list->vulkan.framebuffer_access = true;
@@ -152,6 +154,8 @@ static void resume_render_pass(kore_gpu_command_list *list) {
 	VkRenderingAttachmentInfo depth_attachment_info;
 
 	if (parameters->depth_stencil_attachment.texture != NULL) {
+		kore_vulkan_texture_transition(list, parameters->depth_stencil_attachment.texture, VK_IMAGE_LAYOUT_DEPTH_ATTACHMENT_OPTIMAL, 0, 1, 0, 1);
+
 		VkImageViewCreateInfo depth_view_create_info = {
 		    .sType      = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
 		    .pNext      = NULL,
@@ -285,6 +289,8 @@ void kore_vulkan_command_list_begin_render_pass(kore_gpu_command_list *list, con
 }
 
 void kore_vulkan_command_list_end_render_pass(kore_gpu_command_list *list) {
+	resume_render_pass(list);
+
 	if (list->vulkan.render_pass_status == KORE_VULKAN_RENDER_PASS_STATUS_ACTIVE) {
 		if (list->vulkan.has_dynamic_rendering) {
 			vulkanCmdEndRendering(list->vulkan.command_buffers[list->vulkan.active_command_buffer]);
