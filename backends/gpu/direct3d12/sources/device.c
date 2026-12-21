@@ -218,7 +218,7 @@ void kore_d3d12_device_create(kore_gpu_device *device, const kore_gpu_device_wis
 	device->d3d12.execution_index = 1;
 
 	{
-		const uint32_t descriptor_count = 1024 * 10;
+		const uint32_t descriptor_count = 65536;
 
 		D3D12_DESCRIPTOR_HEAP_DESC desc = {0};
 		desc.NumDescriptors             = descriptor_count;
