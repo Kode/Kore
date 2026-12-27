@@ -93,7 +93,7 @@ void kore_audio_init(void) {
 	size              = sizeof(AudioDeviceID);
 	address.mSelector = kAudioHardwarePropertyDefaultOutputDevice;
 	address.mScope    = kAudioObjectPropertyScopeGlobal;
-	address.mElement  = kAudioObjectPropertyElementMaster;
+	address.mElement  = kAudioObjectPropertyElementMain;
 	affirm(AudioObjectGetPropertyData(kAudioObjectSystemObject, &address, 0, NULL, &size, &device));
 
 	size              = sizeof(UInt32);
